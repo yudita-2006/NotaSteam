@@ -19,6 +19,9 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'username',
+        'nama_lengkap',
+        'peran',
         'email',
         'password',
     ];
@@ -41,4 +44,43 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    /**
+     * Transaksi yang dicatat oleh pengguna ini.
+     */
+    public function transaksi()
+    {
+        return $this->hasMany(Transaksi::class, 'user_id');
+    }
+
+    /**
+     * Transaksi yang diverifikasi oleh pengguna ini.
+     */
+    public function verifikasiTransaksi()
+    {
+        return $this->hasMany(Transaksi::class, 'verified_by');
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->peran === 'owner';
+    }
+
+    public function isKasir(): bool
+    {
+        return $this->peran === 'kasir';
+    }
+
+    public function getInitialsAttribute(): string
+    {
+        $name = $this->nama_lengkap ?: $this->name ?: 'NotaSteam';
+
+        $initials = collect(preg_split('/\s+/', trim($name)))
+            ->filter()
+            ->take(2)
+            ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
+
+        return $initials ?: 'NS';
+    }
 }

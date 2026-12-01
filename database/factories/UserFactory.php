@@ -17,8 +17,13 @@ class UserFactory extends Factory
      */
     public function definition()
     {
+        $name = $this->faker->name();
+
         return [
-            'name' => $this->faker->name(),
+            'name' => $name,
+            'username' => $this->faker->unique()->userName(),
+            'nama_lengkap' => $name,
+            'peran' => 'kasir',
             'email' => $this->faker->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
@@ -36,6 +41,34 @@ class UserFactory extends Factory
         return $this->state(function (array $attributes) {
             return [
                 'email_verified_at' => null,
+            ];
+        });
+    }
+
+    /**
+     * Indicate that the user is an owner.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    public function owner()
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'peran' => 'owner',
+            ];
+        });
+    }
+
+    /**
+     * Indicate that the user is a cashier.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    public function kasir()
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'peran' => 'kasir',
             ];
         });
     }
