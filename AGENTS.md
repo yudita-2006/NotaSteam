@@ -1,24 +1,37 @@
 # AGENTS.md
 
 ## Current state
-- Stock Laravel 9 skeleton under XAMPP/Windows: `README.md` is boilerplate, `routes/web.php` only defines `/` → welcome, and there is no NotaSteam feature code, auth controllers/views, or master-data migration yet. Treat this as a starting skeleton, not an existing app.
-- Product docs live in `agent/` (untracked), not `.agents/`: `agent/prd.md` (requirements/business rules), `agent/design.md` (Bootstrap 5 UI), `agent/task-instruction.md` (task workflow). `agent/readme.md` describes moving them to `.agents/` and adding a root `Dockerfile`; neither exists here. It also misspells `task-insturction.md` — use the actual filenames above.
+- Aplikasi NotaSteam sudah diimplementasikan di Laravel 9 + Blade + Bootstrap 5.3.3 CDN. Halaman login, dashboard Kasir/Owner, alur transaksi (pilih motor → pembayaran → lunas → nota), transaksi tersimpan, laporan pendapatan, master jenis motor/layanan, dan akun Owner tersedia.
+- Dokumentasi produk ada di `agent/` (untracked): `agent/prd.md`, `agent/design.md`, `agent/task-instruction.md`. Tasklist dan catatan progres ada di `.agents/tasklist.md`. Jangan menganggap `agent/readme.md` sebagai sumber; file itu menyebut struktur `.agents/` dan Dockerfile yang tidak dipakai.
+- Database pengembangan MySQL `NotaSteam` sudah dimigrasi dan di-seed. Jangan jalankan `migrate:fresh` tanpa konfirmasi karena akan menghapus data transaksi.
+
+## Deployment (XAMPP/Windows)
+- Apache menyajikan aplikasi dari clone deployment `C:\xampp\htdocs\NotaSteam` melalui `http://localhost/NotaSteam/public`. Sumber pengembangan ada di `C:\xampp\htdocs\rekayasa-web\NotaSteam`.
+- Kedua salinan memakai database MySQL `NotaSteam` dan `.env` yang sama. Setelah mengubah kode di workspace, sinkronkan `app/`, `resources/`, `routes/`, `tests/`, dan aset `public/` ke clone deployment, lalu jalankan `php artisan optimize:clear` di sana. Jangan menimpa `.env`, `storage/`, `vendor/`, atau `node_modules/` deployment.
 
 ## Before implementing features
-- Read `agent/prd.md` and `agent/design.md` first (mandatory per `agent/task-instruction.md`). UI copy/messages are Indonesian; follow the design's Bootstrap 5.3.3 CDN approach. Bootstrap is not an npm dependency and `resources/css/app.css` is empty.
-- If following that task workflow, update `.agents/tasklist.md` after each task/group: mark `[x] ✅`, add a short note of files changed, refresh `Progress: N%`, then report completion.
-- The PRD leaves real ambiguities unresolved (KF-10, Kasir report access, duplicate-active-transaction rule, status labels, prices). Don't invent answers silently.
+- Baca `agent/prd.md`, `agent/design.md`, dan `.agents/tasklist.md` terlebih dahulu. UI dan pesan menggunakan Bahasa Indonesia.
+- Setelah menyelesaikan task/grup, perbarui `.agents/tasklist.md`: tandai `[x] ✅`, catat file yang diubah, dan hitung ulang `Progress: N%`.
+- Ambiguitas PRD yang sudah diputuskan: satu layanan per jenis motor; laporan pendapatan hanya Owner; duplikat plat hanya diblokir saat transaksi aktif (`menunggu_pembayaran`/`menunggu_verifikasi`); status `menunggu_pembayaran`, `menunggu_verifikasi`, `lunas`; metode `tunai`/`digital`.
+- KF-10, realtime, notifikasi suara, fitur berbagi, serta cleanup/scheduler otomatis belum diimplementasikan karena tidak dirinci di PRD.
 
 ## Commands and environment
-- Dev: `php artisan serve`. Assets: `npm run dev` / `npm run watch` (Mix compiles `resources/js/app.js` + `resources/css/app.css` into `public/`).
-- Tests: `php artisan test` or `vendor/bin/phpunit`. No custom composer script or CI workflow; `.styleci.yml` uses the Laravel PHP 8 preset with `no_unused_imports` disabled.
-- `phpunit.xml` leaves the sqlite env lines commented out, so DB-backed tests use `.env` MySQL. Local `.env` points to DB `NotaSteam`, user `root`, empty password (XAMPP); `.env.example` still says `laravel`. For isolated tests, set `DB_CONNECTION=sqlite` and `DB_DATABASE=:memory:` (or create `database/database.sqlite`) and run migrations.
-- Stock migrations only create users, password_resets, failed_jobs, and personal_access_tokens.
+- Dev: `php artisan serve`. Aset: `npm run dev` atau `npm run watch` (Laravel Mix mengompilasi `resources/js/app.js` dan `resources/css/app.css` ke `public/`).
+- Build produksi: `npm run production`.
+- Test: `php artisan test` atau `vendor/bin/phpunit`. `phpunit.xml` memakai SQLite in-memory, jadi test tidak mengubah database MySQL lokal.
+- `webpack` dipin ke `5.99.9` di `package.json`; jangan naikkan tanpa menguji Mix 6.
+- Bila perlu verifikasi data lewat CLI di PowerShell, buat file PHP sementara di `C:\Users\riyan\AppData\Local\Temp\opencode\`; quoting `php artisan tinker --execute` bermasalah.
 
-## Auth/data gotchas
-- Spec requires username/password login with Owner/Kasir roles, but the default `users` table and `App\Models\User` only have `name`, `email`, `password` and no role column. Add the needed migration/fillable fields; don't build email-based auth.
-- `RouteServiceProvider::HOME` is still the skeleton value `/home`, but no `/home` route exists. Redirect by role after login instead.
-- Browser pages go in `routes/web.php`; `routes/api.php` only exposes Sanctum `/user` behind a 60 req/min limiter. Don't assume a full API/auth scaffold exists.
+## Auth/data notes
+- Login memakai `username` + `password` (bukan email). Kolom `users`: `username`, `nama_lengkap`, `peran` (`owner`/`kasir`), ditambah kolom bawaan `name`/`email` yang dipertahankan.
+- Route web ada di `routes/web.php`: grup `kasir.*` dengan middleware `auth,role:kasir` dan `owner.*` dengan `auth,role:owner`. `RouteServiceProvider::HOME` diarahkan ke `/`, lalu `/` redirect sesuai peran.
+- Middleware peran: `app/Http/Middleware/EnsureRole.php`, didaftarkan sebagai alias `role`.
+- Throttle login: 5 percobaan/menit per username+IP melalui `LoginRequest` dan `RateLimiter`; session diregenerasi setelah login.
+- Nama tabel singular: `jenis_motor`, `layanan`, `transaksi`. Model sudah menetapkan `$table` masing-masing.
+- Nomor nota dibuat oleh `Transaksi::generateNoNota()` dengan format `NS-YYYYMMDD-0001` di dalam DB transaction.
 
 ## Domain invariants worth not breaking
-- Reports and receipts count only Lunas transactions; digital/transfer payments need manual verification by Kasir; motor type comes from active master data and plate is required; there is no payment-gateway integration.
+- Laporan dan nota hanya memakai transaksi **Lunas**; pembayaran digital/transfer wajib diverifikasi manual oleh Kasir; tidak ada integrasi payment gateway.
+- Jenis motor berasal dari master data aktif (satu layanan per jenis motor); plat nomor wajib diisi dan dinormalisasi (`app/Support/PlatNomor.php`).
+- Master data tidak dihapus permanen, hanya dinonaktifkan (`is_active`) agar riwayat transaksi tetap utuh.
+- Pembayaran tunai wajib nominal ≥ total dan menampilkan kembalian; status Lunas baru ditetapkan setelah pembayaran valid/terverifikasi.

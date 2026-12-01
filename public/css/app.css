@@ -1,0 +1,368 @@
+:root {
+    --ns-ink: #17252b;
+    --ns-primary: #202020;
+    --ns-accent: #e8d1d2;
+    --ns-accent-strong: #b99b9d;
+    --ns-surface: #ffffff;
+    --ns-background: #f7f4f4;
+    --ns-muted: #6f6f6f;
+    --ns-border: #c9c3c3;
+    --ns-success: #198754;
+    --ns-warning: #ffc107;
+    --ns-danger: #dc3545;
+}
+
+html {
+    font-size: 16px;
+}
+
+body.ns-body {
+    min-height: 100vh;
+    background: var(--ns-background);
+    color: var(--ns-ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: #1d4b5a;
+}
+
+a:hover {
+    color: #102b33;
+}
+
+.ns-app-header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.ns-navbar {
+    background: var(--ns-surface);
+    border-bottom: 1px solid var(--ns-border);
+}
+
+.ns-brand {
+    color: var(--ns-ink);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+}
+
+.ns-brand:hover {
+    color: var(--ns-ink);
+}
+
+.ns-navbar .nav-link {
+    border-radius: 0.5rem;
+    color: #4b4b4b;
+    padding: 0.5rem 0.75rem;
+}
+
+.ns-navbar .nav-link:hover {
+    background: #f1ecec;
+    color: var(--ns-ink);
+}
+
+.ns-navbar .nav-link.active {
+    background: var(--ns-accent);
+    color: var(--ns-ink);
+    font-weight: 600;
+}
+
+.ns-avatar {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--ns-accent);
+    color: var(--ns-ink);
+    font-weight: 700;
+}
+
+.ns-card {
+    background: var(--ns-surface);
+    border: 1px solid var(--ns-border);
+    border-radius: 1rem;
+    box-shadow: 0 1px 0 rgba(23, 37, 43, 0.03);
+}
+
+.ns-card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--ns-border);
+    font-weight: 600;
+}
+
+.btn-ns {
+    color: #fff;
+    background: var(--ns-primary);
+    border-color: var(--ns-primary);
+}
+
+.btn-ns:hover,
+.btn-ns:focus,
+.btn-ns:active,
+.btn-ns.active {
+    color: #fff;
+    background: #3a3a3a;
+    border-color: #3a3a3a;
+}
+
+.btn-outline-ns {
+    color: var(--ns-ink);
+    background: var(--ns-surface);
+    border-color: var(--ns-border);
+}
+
+.btn-outline-ns:hover,
+.btn-outline-ns:focus,
+.btn-outline-ns:active {
+    color: var(--ns-ink);
+    background: var(--ns-accent);
+    border-color: var(--ns-accent-strong);
+}
+
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+a:focus-visible,
+.ns-option:focus-visible {
+    outline: 3px solid rgba(23, 37, 43, 0.45);
+    outline-offset: 2px;
+}
+
+.btn-touch {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+}
+
+.ns-page-title {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.ns-section-title {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.ns-muted {
+    color: var(--ns-muted) !important;
+}
+
+.ns-summary-value {
+    font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.ns-option {
+    display: block;
+    width: 100%;
+    min-height: 54px;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--ns-border);
+    border-radius: 0.85rem;
+    background: var(--ns-surface);
+    color: var(--ns-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ns-option:hover {
+    background: #fbf8f8;
+    border-color: var(--ns-accent-strong);
+}
+
+.ns-option.is-active,
+.ns-option[aria-pressed="true"],
+.btn-check:checked + .ns-option {
+    background: var(--ns-accent);
+    border-color: var(--ns-accent-strong);
+}
+
+.btn-check:focus-visible + .ns-option {
+    outline: 3px solid rgba(23, 37, 43, 0.45);
+    outline-offset: 2px;
+}
+
+.ns-success-icon {
+    display: inline-flex;
+    width: 4rem;
+    height: 4rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #d1e7dd;
+    color: var(--ns-success);
+}
+
+.ns-option-title {
+    font-weight: 600;
+}
+
+.ns-empty {
+    padding: 2.5rem 1rem;
+    color: var(--ns-muted);
+    text-align: center;
+}
+
+.ns-empty-icon {
+    display: inline-flex;
+    width: 3rem;
+    height: 3rem;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+    border-radius: 999px;
+    background: #f1ecec;
+    color: var(--ns-muted);
+}
+
+.ns-login-wrap {
+    display: grid;
+    min-height: 100vh;
+    padding: 1.5rem;
+    place-items: center;
+    background: radial-gradient(circle at top, #fff 0, var(--ns-background) 58%);
+}
+
+.ns-login-card {
+    width: 100%;
+    max-width: 430px;
+}
+
+.ns-receipt {
+    max-width: 380px;
+    margin: 0 auto;
+    padding: 1.25rem;
+    border: 1px dashed var(--ns-border);
+    border-radius: 0.75rem;
+    background: #fff;
+    font-family: "Courier New", ui-monospace, monospace;
+    font-size: 0.95rem;
+}
+
+.ns-receipt hr {
+    border-top: 1px dashed var(--ns-border);
+    opacity: 1;
+}
+
+.ns-receipt-total {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.ns-table thead th {
+    background: #f3eeee;
+    color: var(--ns-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ns-table td,
+.ns-table th {
+    vertical-align: middle;
+}
+
+.ns-toast-stack {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1080;
+    width: min(92vw, 360px);
+}
+
+.page-link {
+    color: var(--ns-ink);
+}
+
+.page-item.active .page-link {
+    background: var(--ns-primary);
+    border-color: var(--ns-primary);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--ns-accent-strong);
+    box-shadow: 0 0 0 0.2rem rgba(185, 155, 157, 0.25);
+}
+
+@media (max-width: 575.98px) {
+    .ns-page-title {
+        font-size: 1.35rem;
+    }
+
+    .ns-navbar .navbar-nav {
+        padding-top: 0.5rem;
+    }
+
+    .ns-navbar .nav-link {
+        padding: 0.6rem 0.75rem;
+    }
+
+    .ns-receipt {
+        max-width: 100%;
+    }
+}
+
+@media print {
+    @page {
+        margin: 8mm;
+    }
+
+    body.ns-body {
+        background: #fff !important;
+    }
+
+    .no-print,
+    .ns-app-header,
+    .ns-toast-stack,
+    nav,
+    footer {
+        display: none !important;
+    }
+
+    main {
+        padding: 0 !important;
+    }
+
+    .container,
+    .container-fluid {
+        width: auto !important;
+        max-width: none !important;
+        padding: 0 !important;
+    }
+
+    .ns-card {
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .ns-receipt {
+        width: 80mm;
+        max-width: 80mm;
+        margin: 0 auto;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .ns-table {
+        font-size: 11px;
+    }
+
+    a[href]::after {
+        content: "";
+    }
+}
+

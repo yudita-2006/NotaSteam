@@ -1,64 +1,124 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# NotaSteam
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web operasional pencucian motor **Petrol** untuk mencatat transaksi, memproses pembayaran tunai/digital, menampilkan nota, serta menyusun laporan pendapatan harian.
 
-## About Laravel
+Dibangun dengan Laravel 9, Blade, dan Bootstrap 5.3.3 (CDN). Antarmuka menggunakan Bahasa Indonesia dan dirancang responsif untuk ponsel maupun desktop.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Kasir**
+- Login dengan username dan password.
+- Dashboard antrean transaksi aktif dan transaksi terbaru.
+- Input transaksi: pilih jenis motor aktif, isi plat nomor, tarif terisi otomatis.
+- Pencegahan plat nomor ganda selama masih ada transaksi aktif.
+- Pembayaran tunai dengan validasi nominal dan perhitungan kembalian.
+- Pembayaran digital/transfer dengan verifikasi manual oleh Kasir.
+- Halaman transaksi lunas dan nota digital yang dapat dicetak.
+- Daftar transaksi tersimpan dengan pencarian plat nomor/nomor nota dan pagination.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Owner**
+- Dashboard ringkasan pendapatan hari ini, jumlah kendaraan, tunai, dan digital.
+- Laporan pendapatan harian berdasarkan tanggal, hanya dari transaksi **Lunas**, lengkap dengan mode cetak.
+- Kelola master jenis motor dan layanan (tambah, ubah, aktif/nonaktif).
+- Akun Owner: ubah nama profil dan keluar dari akun.
 
-## Learning Laravel
+## Alur Status Transaksi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```text
+menunggu_pembayaran
+        │
+        ├── Tunai ──────────────────────────► lunas
+        │
+        └── Digital ─► menunggu_verifikasi ─► lunas
+                              (verifikasi manual Kasir)
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Nota hanya dapat dibuka/dicetak setelah transaksi berstatus **Lunas**.
 
-## Laravel Sponsors
+## Kebutuhan Sistem
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+- PHP 8.0.2 atau lebih baru dengan ekstensi standar Laravel
+- Composer
+- Node.js dan npm
+- MySQL/MariaDB (XAMPP disarankan untuk pengembangan lokal)
 
-### Premium Partners
+## Instalasi
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Contributing
+Sesuaikan koneksi database pada `.env`, misalnya:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```env
+APP_NAME=NotaSteam
+APP_TIMEZONE=Asia/Jakarta
+APP_LOCALE=id
 
-## Code of Conduct
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=NotaSteam
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Lalu jalankan:
 
-## Security Vulnerabilities
+```bash
+php artisan migrate --seed
+npm run dev
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Buka `http://127.0.0.1:8000`.
 
-## License
+Untuk produksi, gunakan `npm run production` dan arahkan document root web server ke folder `public/`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Akun Pengembangan
+
+Seeder membuat akun contoh berikut:
+
+| Peran | Username | Password |
+|---|---|---|
+| Owner | `owner` | `owner123` |
+| Kasir | `kasir` | `kasir123` |
+
+> **Penting:** ganti password dan data contoh sebelum digunakan di lingkungan produksi.
+
+Seeder juga membuat empat jenis motor beserta layanan contoh dengan tarif Rp15.000.
+
+## Pengujian
+
+Test menggunakan SQLite in-memory (sudah diatur di `phpunit.xml`):
+
+```bash
+php artisan test
+```
+
+Mencakup autentikasi dan hak akses peran, pembuatan transaksi, validasi plat, pembayaran tunai/digital, verifikasi, nota, laporan, master data, akun, serta smoke test seluruh halaman.
+
+## Struktur Singkat
+
+```text
+app/Http/Controllers/Auth      Login/logout
+app/Http/Controllers/Kasir     Dashboard dan transaksi
+app/Http/Controllers/Owner     Dashboard, laporan, master data, akun
+app/Http/Middleware            EnsureRole
+app/Http/Requests              Validasi berbahasa Indonesia
+app/Models                     User, JenisMotor, Layanan, Transaksi
+app/Support                    PlatNomor, Rupiah
+resources/views                Layout, komponen, halaman per peran
+tests/Feature                  Test fitur dan smoke test halaman
+```
+
+## Catatan Implementasi
+
+- Hanya transaksi **Lunas** yang masuk laporan pendapatan dan dapat mencetak nota.
+- Pembayaran digital tidak terhubung ke payment gateway; verifikasi dilakukan manual oleh Kasir.
+- Jenis motor yang dinonaktifkan tidak tersedia untuk transaksi baru, tetapi riwayat transaksi lama tetap utuh.
+- KF-10, notifikasi suara, realtime, fitur berbagi, dan cleanup/scheduler otomatis tidak diimplementasikan karena tidak dirinci dalam PRD.
+- Nomor nota menggunakan format `NS-YYYYMMDD-0001` dan dibuat di dalam transaksi database.
