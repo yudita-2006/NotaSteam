@@ -2,7 +2,7 @@
 
 **Proyek:** NotaSteam — Aplikasi Web Pencucian Motor Petrol
 **Sumber:** `agent/prd.md`, `agent/design.md`, `agent/task-instruction.md`
-**Progress:** 100%
+**Progress:** 100% (72 task)
 
 > Aturan: setiap task atau grup task yang selesai ditandai `[x] ✅`, diberi catatan file yang dibuat/diubah, lalu persentase progress diperbarui sebelum melapor.
 
@@ -177,5 +177,18 @@
   - Bukti: error `BindingResolutionException: Target class [App\Http\Controllers\Owner\LaporanController] does not exist` dengan path `C:\xampp\htdocs\NotaSteam\vendor\...`; request HTTP ke `/owner/laporan`, `/owner/jenis-layanan`, dan `/owner/akun` mengembalikan 500, sedangkan `/owner` mengembalikan 200.
   - Perbaikan: menyinkronkan `app/`, `resources/`, `tests/`, `public/css`, `public/js`, `public/mix-manifest.json`, README, AGENTS, dan `.agents` dari workspace ke clone deployment; tidak menimpa `.env`, database, `storage`, `vendor`, atau `node_modules`. Lalu `php artisan optimize:clear` dan `php artisan view:cache` di clone deployment.
   - Hasil: seluruh halaman Owner dan Kasir yang diuji via Apache mengembalikan 200; akses lintas peran mengembalikan 403; 42 test lolos di workspace dan clone deployment.
+
+## 12. Fase 2 Lanjutan — Hapus Transaksi (2026-12-03)
+
+- [x] ✅ Task 12.1 - Menambahkan soft delete pada transaksi `[Sedang]` (Selesai)
+  - Catatan: `database/migrations/2026_12_03_000001_add_soft_deletes_to_transaksi_table.php`; `app/Models/Transaksi.php` memakai `SoftDeletes` dan `generateNoNota()` memakai `withTrashed()` agar nomor nota tidak dipakai ulang.
+- [x] ✅ Task 12.2 - Route dan aksi hapus khusus Owner `[Sedang]` (Selesai)
+  - Catatan: `routes/web.php` (`DELETE owner/laporan/transaksi/{transaksi}`); `app/Http/Controllers/Owner/LaporanController@destroy` (validasi tanggal, hanya status lunas, soft delete, redirect ke tanggal laporan).
+- [x] ✅ Task 12.3 - Tombol dan modal konfirmasi hapus di Laporan Pendapatan `[Sedang]` (Selesai)
+  - Catatan: `resources/views/owner/laporan/index.blade.php` — kolom Aksi, tombol Hapus, modal berisi nomor nota/kendaraan/layanan/total, form `@csrf` + `@method('DELETE')`, hidden tanggal, dan `no-print`.
+- [x] ✅ Task 12.4 - Pengujian hapus transaksi `[Sedang]` (Selesai)
+  - Catatan: `tests/Feature/OwnerTest.php` — 9 test baru (Owner hapus, Kasir 403, transaksi lain aman, laporan dihitung ulang, laporan tanggal sebelumnya dihitung ulang, non-lunas 403, nomor nota tidak dipakai ulang, tamu ditolak, modal tampil). Total 51 test lolos.
+- [x] ✅ Task 12.5 - Dokumentasi dan verifikasi `[Mudah]` (Selesai)
+  - Catatan: `README.md`, `AGENTS.md`; `php artisan migrate`, `php artisan view:cache`, dan `php artisan test` (51 passed) berhasil.
 
 
