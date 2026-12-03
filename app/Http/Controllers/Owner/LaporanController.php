@@ -51,4 +51,33 @@ class LaporanController extends Controller
             'totalDigital'
         ));
     }
+
+    /**
+     * Menghapus transaksi lunas dari laporan (soft delete).
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function destroy(Request $request, Transaksi $transaksi)
+    {
+        $validated = $request->validate([
+            'tanggal' => ['nullable', 'date_format:Y-m-d'],
+        ], [
+            'tanggal.date_format' => 'Format tanggal laporan tidak valid.',
+        ]);
+
+        abort_unless(
+            $transaksi->isLunas(),
+            403,
+            'Hanya transaksi lunas yang dapat dihapus.'
+        );
+
+        $noNota = $transaksi->no_nota;
+        $tanggal = $validated['tanggal'] ?? $transaksi->tanggal->toDateString();
+
+        $transaksi->delete();
+
+        return redirect()
+            ->route('owner.laporan.index', ['tanggal' => $tanggal])
+            ->with('success', "Transaksi {$noNota} berhasil dihapus dari laporan.");
+    }
 }

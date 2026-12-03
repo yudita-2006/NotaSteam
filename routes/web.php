@@ -58,6 +58,8 @@ Route::middleware(['auth', 'role:owner'])
         Route::get('/', [OwnerDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::delete('/laporan/transaksi/{transaksi}', [LaporanController::class, 'destroy'])
+            ->name('laporan.destroy');
 
         Route::get('/jenis-layanan', [JenisLayananController::class, 'index'])->name('jenis-layanan.index');
         Route::get('/jenis-layanan/create', [JenisLayananController::class, 'create'])->name('jenis-layanan.create');

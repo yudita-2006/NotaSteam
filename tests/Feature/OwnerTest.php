@@ -31,7 +31,7 @@ class OwnerTest extends TestCase
         );
 
         return Transaksi::create(array_merge([
-            'no_nota' => 'NS-20261201-' . str_pad((string) (Transaksi::count() + 1), 4, '0', STR_PAD_LEFT),
+            'no_nota' => 'NS-20261201-' . str_pad((string) (Transaksi::withTrashed()->count() + 1), 4, '0', STR_PAD_LEFT),
             'tanggal' => now(),
             'plat_nomor' => 'B 1234 XYZ',
             'jenis_motor_id' => $motor->id,
@@ -235,6 +235,167 @@ class OwnerTest extends TestCase
         $this->actingAs($kasir)
             ->get(route('owner.laporan.index'))
             ->assertForbidden();
+    }
+
+    public function test_owner_dapat_menghapus_transaksi_lunas()
+    {
+        $owner = $this->owner();
+        $kasir = User::factory()->kasir()->create();
+
+        $transaksi = $this->transaksi($kasir);
+        $tanggal = $transaksi->tanggal->toDateString();
+
+        $this->actingAs($owner)
+            ->delete(route('owner.laporan.destroy', $transaksi), ['tanggal' => $tanggal])
+            ->assertRedirect(route('owner.laporan.index', ['tanggal' => $tanggal]))
+            ->assertSessionHas('success');
+
+        $this->assertSoftDeleted('transaksi', ['id' => $transaksi->id]);
+    }
+
+    public function test_kasir_tidak_dapat_menghapus_transaksi()
+    {
+        $kasir = User::factory()->kasir()->create();
+        $transaksi = $this->transaksi($kasir);
+
+        $this->actingAs($kasir)
+            ->delete(route('owner.laporan.destroy', $transaksi))
+            ->assertForbidden();
+
+        $this->assertNotSoftDeleted('transaksi', ['id' => $transaksi->id]);
+    }
+
+    public function test_transaksi_lain_tetap_ada_setelah_penghapusan()
+    {
+        $owner = $this->owner();
+        $kasir = User::factory()->kasir()->create();
+
+        $dihapus = $this->transaksi($kasir, ['plat_nomor' => 'B 1111 AAA']);
+        $tersisa = $this->transaksi($kasir, ['plat_nomor' => 'B 2222 BBB']);
+
+        $this->actingAs($owner)->delete(route('owner.laporan.destroy', $dihapus));
+
+        $this->assertSoftDeleted('transaksi', ['id' => $dihapus->id]);
+        $this->assertNotSoftDeleted('transaksi', ['id' => $tersisa->id]);
+    }
+
+    public function test_laporan_menghitung_ulang_setelah_penghapusan()
+    {
+        $owner = $this->owner();
+        $kasir = User::factory()->kasir()->create();
+
+        $dihapus = $this->transaksi($kasir, [
+            'plat_nomor' => 'B 1111 AAA',
+            'total_bayar' => 15000,
+        ]);
+
+        $this->transaksi($kasir, [
+            'plat_nomor' => 'B 2222 BBB',
+            'total_bayar' => 25000,
+        ]);
+
+        $this->actingAs($owner)->delete(route('owner.laporan.destroy', $dihapus));
+
+        $this->actingAs($owner)
+            ->get(route('owner.laporan.index', ['tanggal' => now()->toDateString()]))
+            ->assertOk()
+            ->assertSee('B 2222 BBB')
+            ->assertDontSee('B 1111 AAA')
+            ->assertSee('Rp 25.000')
+            ->assertDontSee('Rp 40.000');
+    }
+
+    public function test_laporan_tanggal_sebelumnya_menghitung_ulang_setelah_penghapusan()
+    {
+        $owner = $this->owner();
+        $kasir = User::factory()->kasir()->create();
+        $tanggal = now()->subDay()->startOfDay();
+
+        $dihapus = $this->transaksi($kasir, [
+            'tanggal' => $tanggal,
+            'plat_nomor' => 'B 3333 CCC',
+            'total_bayar' => 15000,
+        ]);
+
+        $this->transaksi($kasir, [
+            'tanggal' => $tanggal,
+            'plat_nomor' => 'B 4444 DDD',
+            'total_bayar' => 20000,
+        ]);
+
+        $this->actingAs($owner)->delete(route('owner.laporan.destroy', $dihapus), [
+            'tanggal' => $tanggal->toDateString(),
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('owner.laporan.index', ['tanggal' => $tanggal->toDateString()]))
+            ->assertOk()
+            ->assertSee('B 4444 DDD')
+            ->assertDontSee('B 3333 CCC')
+            ->assertSee('Rp 20.000')
+            ->assertDontSee('Rp 35.000');
+    }
+
+    public function test_transaksi_belum_lunas_tidak_dapat_dihapus()
+    {
+        $owner = $this->owner();
+        $kasir = User::factory()->kasir()->create();
+
+        $transaksi = $this->transaksi($kasir, [
+            'status' => Transaksi::STATUS_MENUNGGU_PEMBAYARAN,
+            'metode_pembayaran' => null,
+            'jumlah_bayar' => null,
+        ]);
+
+        $this->actingAs($owner)
+            ->delete(route('owner.laporan.destroy', $transaksi))
+            ->assertForbidden();
+
+        $this->assertNotSoftDeleted('transaksi', ['id' => $transaksi->id]);
+    }
+
+    public function test_nomor_nota_tidak_dipakai_ulang_setelah_penghapusan()
+    {
+        $owner = $this->owner();
+        $kasir = User::factory()->kasir()->create();
+        $tanggal = now()->startOfDay();
+
+        $transaksi = $this->transaksi($kasir, [
+            'no_nota' => 'NS-' . $tanggal->format('Ymd') . '-0001',
+            'tanggal' => $tanggal,
+        ]);
+
+        $this->actingAs($owner)->delete(route('owner.laporan.destroy', $transaksi));
+
+        $this->assertSame(
+            'NS-' . $tanggal->format('Ymd') . '-0002',
+            Transaksi::generateNoNota($tanggal)
+        );
+    }
+
+    public function test_tamu_tidak_dapat_menghapus_transaksi()
+    {
+        $kasir = User::factory()->kasir()->create();
+        $transaksi = $this->transaksi($kasir);
+
+        $this->delete(route('owner.laporan.destroy', $transaksi))
+            ->assertRedirect(route('login'));
+
+        $this->assertNotSoftDeleted('transaksi', ['id' => $transaksi->id]);
+    }
+
+    public function test_laporan_menampilkan_tombol_dan_modal_hapus()
+    {
+        $owner = $this->owner();
+        $kasir = User::factory()->kasir()->create();
+
+        $transaksi = $this->transaksi($kasir);
+
+        $this->actingAs($owner)
+            ->get(route('owner.laporan.index'))
+            ->assertOk()
+            ->assertSee('Ya, Hapus Transaksi')
+            ->assertSee('id="hapusModal-' . $transaksi->id . '"', false);
     }
 
     public function test_owner_dapat_mengubah_nama_profil()

@@ -83,6 +83,7 @@
                                 <th scope="col">Layanan</th>
                                 <th scope="col">Metode</th>
                                 <th scope="col" class="text-end">Total</th>
+                                <th scope="col" class="text-end no-print">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -97,6 +98,14 @@
                                     <td>{{ $item->layanan->nama_layanan }}</td>
                                     <td>{{ $item->metode_pembayaran_label }}</td>
                                     <td class="text-end text-nowrap">{{ $item->total_bayar_rupiah }}</td>
+                                    <td class="text-end text-nowrap no-print">
+                                        <button type="button"
+                                                class="btn btn-outline-danger btn-sm btn-touch"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#hapusModal-{{ $item->id }}">
+                                            Hapus
+                                        </button>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -104,10 +113,60 @@
                             <tr>
                                 <th colspan="5" class="text-end">Total Pendapatan</th>
                                 <th class="text-end text-nowrap">{{ \App\Support\Rupiah::format($totalPendapatan) }}</th>
+                                <th class="no-print"></th>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
+
+                @foreach ($transaksi as $item)
+                    <div class="modal fade" id="hapusModal-{{ $item->id }}" tabindex="-1"
+                         aria-labelledby="hapusModalLabel-{{ $item->id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h2 class="modal-title fs-5" id="hapusModalLabel-{{ $item->id }}">
+                                        Hapus Transaksi
+                                    </h2>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Tutup"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="mb-3">Transaksi berikut akan dihapus dari laporan:</p>
+                                    <dl class="row small mb-3">
+                                        <dt class="col-5 ns-muted fw-normal">No. Nota</dt>
+                                        <dd class="col-7 fw-semibold">{{ $item->no_nota }}</dd>
+                                        <dt class="col-5 ns-muted fw-normal">Kendaraan</dt>
+                                        <dd class="col-7 fw-semibold">
+                                            {{ $item->plat_nomor }} — {{ $item->jenisMotor->nama_jenis }}
+                                        </dd>
+                                        <dt class="col-5 ns-muted fw-normal">Layanan</dt>
+                                        <dd class="col-7">{{ $item->layanan->nama_layanan }}</dd>
+                                        <dt class="col-5 ns-muted fw-normal">Total</dt>
+                                        <dd class="col-7 fw-semibold">{{ $item->total_bayar_rupiah }}</dd>
+                                    </dl>
+                                    <div class="alert alert-warning mb-0" role="alert">
+                                        Transaksi akan dihapus dari laporan dan tidak dapat dikembalikan
+                                        melalui aplikasi.
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                        Batal
+                                    </button>
+                                    <form method="POST" action="{{ route('owner.laporan.destroy', $item) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <input type="hidden" name="tanggal" value="{{ $tanggal }}">
+                                        <button type="submit" class="btn btn-danger">
+                                            Ya, Hapus Transaksi
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
             @endif
         </div>
     </div>

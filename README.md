@@ -19,6 +19,7 @@ Dibangun dengan Laravel 9, Blade, dan Bootstrap 5.3.3 (CDN). Antarmuka menggunak
 **Owner**
 - Dashboard ringkasan pendapatan hari ini, jumlah kendaraan, tunai, dan digital.
 - Laporan pendapatan harian berdasarkan tanggal, hanya dari transaksi **Lunas**, lengkap dengan mode cetak.
+- Hapus transaksi lunas dari laporan (soft delete; rekap otomatis dihitung ulang dan data tetap tersimpan untuk audit).
 - Kelola master jenis motor dan layanan (tambah, ubah, aktif/nonaktif).
 - Akun Owner: ubah nama profil dan keluar dari akun.
 
