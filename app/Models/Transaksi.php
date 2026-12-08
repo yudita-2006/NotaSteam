@@ -6,10 +6,12 @@ use App\Support\Rupiah;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Transaksi extends Model
 {
     use HasFactory;
+    use SoftDeletes;
 
     public const STATUS_MENUNGGU_PEMBAYARAN = 'menunggu_pembayaran';
     public const STATUS_MENUNGGU_VERIFIKASI = 'menunggu_verifikasi';
@@ -156,13 +158,15 @@ class Transaksi extends Model
         $tanggal = $tanggal ?: now();
         $prefix = 'NS-' . $tanggal->format('Ymd') . '-';
 
-        $lastNumber = static::query()
+        $lastNumber = static::withTrashed()
             ->where('no_nota', 'like', $prefix . '%')
             ->lockForUpdate()
-            ->orderByDesc('no_nota')
+            ->orderByRaw('LENGTH(no_nota) DESC, no_nota DESC')
             ->value('no_nota');
 
-        $sequence = $lastNumber ? ((int) substr($lastNumber, -4)) + 1 : 1;
+        $sequence = $lastNumber
+            ? ((int) substr($lastNumber, strlen($prefix))) + 1
+            : 1;
 
         return $prefix . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
     }

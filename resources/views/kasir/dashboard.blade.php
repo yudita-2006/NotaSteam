@@ -36,7 +36,8 @@
                                 <div class="d-flex align-items-center gap-2">
                                     <x-status-badge :status="$item->status" />
                                     <a href="{{ route('kasir.transaksi.pembayaran', $item) }}"
-                                       class="btn btn-ns btn-sm btn-touch">Lanjutkan</a>
+                                       class="btn btn-ns btn-sm btn-touch"
+                                       aria-label="Lanjutkan pembayaran {{ $item->no_nota }}">Lanjutkan</a>
                                 </div>
                             </div>
                         </div>

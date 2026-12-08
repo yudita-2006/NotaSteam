@@ -22,6 +22,23 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Menormalkan nilai checkbox "Ingat saya" dari HTML.
+     *
+     * Checkbox HTML mengirim "on" secara default, sedangkan aturan boolean
+     * hanya menerima "1"/"0". Normalisasi ini membuat keduanya valid.
+     *
+     * @return void
+     */
+    protected function prepareForValidation()
+    {
+        if (is_string($this->input('remember'))) {
+            $this->merge([
+                'remember' => $this->boolean('remember'),
+            ]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array

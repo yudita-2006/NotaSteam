@@ -87,10 +87,12 @@
                                     <td class="text-end">
                                         @if ($item->isLunas())
                                             <a href="{{ route('kasir.transaksi.nota', $item) }}"
-                                               class="btn btn-outline-ns btn-sm btn-touch">Nota</a>
+                                               class="btn btn-outline-ns btn-sm btn-touch"
+                                               aria-label="Lihat nota {{ $item->no_nota }}">Nota</a>
                                         @else
                                             <a href="{{ route('kasir.transaksi.pembayaran', $item) }}"
-                                               class="btn btn-ns btn-sm btn-touch">Lanjutkan</a>
+                                               class="btn btn-ns btn-sm btn-touch"
+                                               aria-label="Lanjutkan pembayaran {{ $item->no_nota }}">Lanjutkan</a>
                                         @endif
                                     </td>
                                 </tr>

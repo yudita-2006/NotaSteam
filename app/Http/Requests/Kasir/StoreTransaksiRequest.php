@@ -25,9 +25,13 @@ class StoreTransaksiRequest extends FormRequest
      */
     protected function prepareForValidation()
     {
-        if ($this->has('plat_nomor')) {
+        $platNomor = $this->input('plat_nomor');
+
+        // Biarkan validator menolak tipe selain string agar input array tidak
+        // menyebabkan TypeError sebelum aturan validasi dijalankan.
+        if (is_string($platNomor)) {
             $this->merge([
-                'plat_nomor' => PlatNomor::normalize($this->input('plat_nomor')),
+                'plat_nomor' => PlatNomor::normalize($platNomor),
             ]);
         }
     }
