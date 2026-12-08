@@ -109,7 +109,7 @@
                         <li class="mb-2">Setiap jenis motor hanya memiliki satu layanan dan satu tarif.</li>
                         <li class="mb-2">Harga harus berupa angka dan tidak boleh negatif.</li>
                         <li class="mb-2">Data yang dinonaktifkan tidak muncul pada transaksi baru.</li>
-                        <li>Riwayat transaksi tetap menggunakan data saat transaksi dibuat.</li>
+                        <li>Transaksi lama tetap tersimpan dengan tarif saat transaksi dibuat.</li>
                     </ul>
                 </div>
             </div>

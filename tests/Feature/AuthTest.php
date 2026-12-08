@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -20,6 +21,34 @@ class AuthTest extends TestCase
     public function test_guest_is_redirected_to_login()
     {
         $this->get('/')->assertRedirect(route('login'));
+    }
+
+    public function test_checkbox_ingat_saya_mengirim_nilai_boolean()
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('name="remember"', false)
+            ->assertSee('value="1"', false);
+    }
+
+    public function test_login_dengan_ingat_saya_menerima_nilai_checkbox_html()
+    {
+        $kasir = User::factory()->kasir()->create([
+            'username' => 'kasir-remember',
+            'password' => bcrypt('rahasia'),
+        ]);
+        $kasir->forceFill(['remember_token' => null])->save();
+
+        $response = $this->post('/login', [
+            'username' => 'kasir-remember',
+            'password' => 'rahasia',
+            'remember' => 'on',
+        ]);
+
+        $response->assertRedirect(route('kasir.dashboard'));
+        $response->assertCookie(Auth::guard('web')->getRecallerName());
+        $this->assertAuthenticatedAs($kasir);
+        $this->assertSame(60, strlen($kasir->fresh()->remember_token));
     }
 
     public function test_owner_can_login()

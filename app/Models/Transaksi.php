@@ -161,10 +161,12 @@ class Transaksi extends Model
         $lastNumber = static::withTrashed()
             ->where('no_nota', 'like', $prefix . '%')
             ->lockForUpdate()
-            ->orderByDesc('no_nota')
+            ->orderByRaw('LENGTH(no_nota) DESC, no_nota DESC')
             ->value('no_nota');
 
-        $sequence = $lastNumber ? ((int) substr($lastNumber, -4)) + 1 : 1;
+        $sequence = $lastNumber
+            ? ((int) substr($lastNumber, strlen($prefix))) + 1
+            : 1;
 
         return $prefix . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
     }

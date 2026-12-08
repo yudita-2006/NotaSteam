@@ -28,12 +28,17 @@ class TransaksiController extends Controller
         ]);
 
         $kataKunci = trim($validated['q'] ?? '');
+        $kataKunciPlat = PlatNomor::normalize($kataKunci);
 
         $transaksi = Transaksi::with(['jenisMotor', 'layanan'])
-            ->when($kataKunci !== '', function ($query) use ($kataKunci) {
-                $query->where(function ($subQuery) use ($kataKunci) {
+            ->when($kataKunci !== '', function ($query) use ($kataKunci, $kataKunciPlat) {
+                $query->where(function ($subQuery) use ($kataKunci, $kataKunciPlat) {
                     $subQuery->where('plat_nomor', 'like', '%' . $kataKunci . '%')
                         ->orWhere('no_nota', 'like', '%' . $kataKunci . '%');
+
+                    if ($kataKunciPlat !== $kataKunci) {
+                        $subQuery->orWhere('plat_nomor', 'like', '%' . $kataKunciPlat . '%');
+                    }
                 });
             })
             ->latest('tanggal')

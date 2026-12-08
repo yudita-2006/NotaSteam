@@ -66,12 +66,14 @@
 
                                 <div class="d-flex flex-wrap gap-2">
                                     <a href="{{ route('owner.jenis-layanan.edit', $motor) }}"
-                                       class="btn btn-outline-ns btn-sm btn-touch">Edit</a>
+                                       class="btn btn-outline-ns btn-sm btn-touch"
+                                       aria-label="Edit {{ $motor->nama_jenis }}">Edit</a>
 
                                     <button type="button"
                                             class="btn {{ $motor->is_active ? 'btn-outline-danger' : 'btn-outline-success' }} btn-sm btn-touch"
                                             data-bs-toggle="modal"
-                                            data-bs-target="#statusModal-{{ $motor->id }}">
+                                            data-bs-target="#statusModal-{{ $motor->id }}"
+                                            aria-label="{{ $motor->is_active ? 'Nonaktifkan' : 'Aktifkan' }} {{ $motor->nama_jenis }}">
                                         {{ $motor->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                     </button>
                                 </div>

@@ -46,7 +46,7 @@
                 </div>
 
                 <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="remember" id="remember"
+                    <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1"
                            {{ old('remember') ? 'checked' : '' }}>
                     <label class="form-check-label" for="remember">Ingat saya</label>
                 </div>
